@@ -1,5 +1,7 @@
 # Yalla Coda
 
+**English** · [العربية](README.ar.md)
+
 A simple Ludo-style board game for Android and iOS (Flutter), with a plain-PHP + MySQL
 backend and a live admin control panel. Yalla Coda has its own name, colours, logo,
 characters and art. Only the public-domain Ludo rules are reused.
@@ -26,8 +28,9 @@ yalla-coda/
 │       ├── grant.php        POST id, currency, amount (JSON, atomic)
 │       ├── log.php          GET  recent admin actions (JSON)
 │       └── logout.php
-└── flutter_app/             Flutter project (Android + iOS)
+└── flutter_app/             Flutter project (Android + iOS + web)
     ├── assets/fonts/        Fredoka font (SIL Open Font License, OFL.txt)
+    ├── web/                 web shell, so the game also runs in a browser
     └── lib/
         ├── config.dart              ← API base URL lives here
         ├── theme.dart               colours, typography, page transitions
@@ -52,6 +55,15 @@ yalla-coda/
 | XAMPP (Apache + MySQL/MariaDB + PHP) | PHP **8.0+** (XAMPP's current PHP 8.2 is fine) |
 | Flutter | **3.47 or newer** (built and tested with 3.50.1 stable) |
 | Android Studio (emulator/SDK) and/or Xcode (iOS, macOS only) | current |
+| JDK (for Android builds) | **17 or newer** (Android Studio ships one) |
+| Free disk space | about **10 GB** for an Android build + emulator (see below) |
+
+> **Android: what the first build downloads.** The first `flutter run` / `flutter build apk`
+> downloads Gradle, the Android Gradle plugin, **Android SDK Build-Tools 36.0.0** and the
+> **Android NDK 28.2.13676358** (about 3 GB in total). An Android 36 emulator also needs
+> about **7.3 GB** free on the drive that holds its AVD folder. Install the SDK
+> **command-line tools** (Android Studio → SDK Manager → SDK Tools) so these downloads
+> can install themselves, and run `flutter doctor --android-licenses` once.
 
 > **Why Flutter 3.47+?** Newer Flutter versions moved Material widgets into the
 > `material_ui` package, and `package:flutter/material.dart` is now deprecated, so the
@@ -183,6 +195,34 @@ Run the rules tests:
 flutter test
 ```
 
+### Run it in a browser (fastest way to test)
+
+The `web/` folder is included, so the game also runs in Chrome or Edge with no emulator.
+The browser runs on your PC, so use `localhost` in the URL:
+
+```bash
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost/yalla-coda/backend
+```
+
+### Testing without copying into `htdocs` (optional)
+
+Instead of section 3, you can serve the backend straight from the cloned repo with
+PHP's built-in server. MySQL from XAMPP must still be running with `schema.sql` imported.
+
+```bash
+C:\xampp\php\php.exe -S 127.0.0.1:8090 -t C:\path\to\yalla-coda
+```
+
+The backend is then at `http://127.0.0.1:8090/backend`. Point the app at it:
+
+| Where the app runs | `API_BASE_URL` |
+|---|---|
+| Browser | `http://127.0.0.1:8090/backend` |
+| Android emulator | `http://10.0.2.2:8090/backend` |
+
+The admin panel is at <http://127.0.0.1:8090/backend/admin/>. This server is for local
+testing only: it ignores the `.htaccess` files, so don't expose it to a network.
+
 ---
 
 ## 6. Look & feel
@@ -297,6 +337,9 @@ xp_next_level, games_played, games_won, status, created_at, updated_at`.
 | "Database connection failed" | MySQL isn't started, `schema.sql` wasn't imported, or the credentials in `config/db.php` are wrong. |
 | Admin panel keeps sending you back to login | Cookies are blocked for localhost, or PHP can't write sessions (check `session.save_path` in `C:\xampp\php\php.ini`). |
 | Flutter build: `material_ui` not found | Your Flutter is older than 3.47. See section 1. |
+| Gradle: `Failed to install the following SDK components` (NDK or Build-Tools) | The SDK can't install packages by itself. Install the SDK command-line tools, accept licenses with `flutter doctor --android-licenses`, and check there is enough free disk space. You can also install the named NDK / Build-Tools version from Android Studio → SDK Manager. |
+| Emulator: `Not enough space to create userdata partition` | The drive with the AVD folder needs about 7.3 GB free. Free up space, or move the AVD folder to another drive and set the `ANDROID_AVD_HOME` environment variable to it. |
+| Emulator screen stays black | A brand-new emulator's first (cold) boot takes 2–5 minutes. Wait until `adb shell getprop sys.boot_completed` prints `1`. |
 
 ---
 
