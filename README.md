@@ -8,10 +8,45 @@ characters and art. Only the public-domain Ludo rules are reused.
 
 ---
 
-## 🚀 Quick start: test everything in your browser (Windows)
+## 🚀 Testers: one double-click (Windows)
 
-This is the fastest way to run the whole project: game, backend and admin panel.
-No phone or emulator is needed. It takes about 10 minutes the first time.
+You don't need Flutter, Android or any coding tools. A ready-built copy of the game is
+in the `play/` folder.
+
+1. Install **XAMPP** from <https://www.apachefriends.org/> (keep the default folder
+   `C:\xampp`).
+2. Download this project: on GitHub click the green **Code** button → **Download ZIP**,
+   then unzip it. (Or `git clone https://github.com/blnd33/yalla-coda.git`.)
+3. Double-click **`START-TEST.bat`** in the project folder.
+4. Open **[TEST-REPORT.md](TEST-REPORT.md)** (Arabic:
+   [TEST-REPORT.ar.md](TEST-REPORT.ar.md)), go through the tests, fill in the results
+   and send the file back.
+
+`START-TEST.bat` does everything for you:
+
+* finds XAMPP and starts **MySQL** if it isn't running;
+* creates the `yalla_coda` database (safe to run again: existing players are kept);
+* starts the server in a window called **"Yalla Coda server"** (keep it open; close it
+  to stop);
+* opens the game at <http://127.0.0.1:8090/play/> and the admin panel at
+  <http://127.0.0.1:8090/backend/admin/> (user **`admin`**, password **`admin123`**).
+
+If something goes wrong it shows a red **[X]** line explaining what to do. Common cases:
+
+| Message | What to do |
+|---|---|
+| Windows says **"Windows protected your PC"** or asks if you want to run the file | That's normal for a file from a downloaded ZIP. Click **More info → Run anyway** (or **Run**). |
+| `XAMPP was not found` | Install XAMPP. If it's not in `C:\`, `D:\` or `E:\xampp`, open `START-TEST.bat` in Notepad and put your XAMPP folder on the line `set "XAMPP="`. |
+| `MySQL did not start` | Open the XAMPP Control Panel, click **Start** next to MySQL, then run `START-TEST.bat` again. |
+| `Could not create the database` | Your MySQL `root` user has a password. Put it in `backend\config\db.php` (`DB_PASS`) and import `backend\schema.sql` from phpMyAdmin. |
+| The game page stays blank | Use a current Chrome or Edge, and make sure the "Yalla Coda server" window is still open. |
+
+---
+
+## 🛠 Developers: run from source in the browser (Windows)
+
+Use this when you change the Flutter code. It runs the game with Flutter instead of the
+ready-built `play/` copy. It takes about 10 minutes the first time.
 
 ### 1. Install these once
 
@@ -75,29 +110,25 @@ shows `Server: http://127.0.0.1:8090/backend` at the bottom. Use `-d edge` for E
 
 ### 7. What to test
 
-1. ☐ Watch the intro, then tap **Create an account**, pick a character and register.
-   You start with 1,000 coins and 50 gems. The player appears in the admin dashboard
-   within 3 seconds.
-2. ☐ In the admin panel, click **+1M** coins for that player. Within about 3 seconds the
-   game shows the new balance and an "Account updated" notice.
-3. ☐ Try the other admin controls: gems, **MAX**, **Set** an exact value, change the
-   level, rename the player, change the character. Each change appears in **Recent admin
-   activity**.
-4. ☐ Tap **PLAY LUDO**, choose players, pieces and stake, and play a match. When it ends,
-   games played, wins, coins and XP update in both the game and the dashboard.
-5. ☐ Leave a match early. The game asks for confirmation and counts it as a loss.
-6. ☐ Change your character from **Crew** on the home screen.
-7. ☐ Open **Shop**. The payment buttons show "Coming soon" (payments are not built
-   yet; see section 8).
-8. ☐ **Ban** the player in the admin panel. The game shows "Account suspended" and
-   the player can't log in again. **Unban** to restore.
-9. ☐ Log out and log back in. Try a wrong password.
-
-To stop, press **Ctrl+C** in both windows.
+Use the checklist in [TEST-REPORT.md](TEST-REPORT.md). To stop, press **Ctrl+C** in
+both windows.
 
 > The PHP built-in server above is for local testing only. It ignores the `.htaccess`
 > files, so never expose it to a network. For the full Apache setup and for phones, see
 > the sections below.
+
+### Updating the ready-built game in `play/`
+
+`play/` is a release build of `flutter_app`. After changing the Flutter code, rebuild
+it so testers get the new version (run in `flutter_app`, in PowerShell):
+
+```powershell
+flutter build web --release --base-href /play/ --no-web-resources-cdn --no-source-maps --dart-define=API_BASE_URL=http://127.0.0.1:8090/backend
+```
+
+Then replace the contents of `play/` with `flutter_app\build\web`, leaving out the
+`*.symbols` files, `flutter.js.map`, `.last_build_id` and the unused `canvaskit\skwasm*`,
+`canvaskit\wimp*` and `canvaskit\webparagraph` files, and commit.
 
 ---
 
@@ -105,6 +136,9 @@ To stop, press **Ctrl+C** in both windows.
 
 ```
 yalla-coda/
+├── START-TEST.bat           double-click to test (needs only XAMPP)
+├── TEST-REPORT.md           test checklist to fill in (Arabic: TEST-REPORT.ar.md)
+├── play/                    ready-built web version of the game (no Flutter needed)
 ├── backend/                 → copy to C:\xampp\htdocs\yalla-coda\backend
 │   ├── schema.sql           → import in phpMyAdmin (creates DB `yalla_coda`)
 │   ├── config/
@@ -422,6 +456,13 @@ xp_next_level, games_played, games_won, status, created_at, updated_at`.
 | Gradle: `Failed to install the following SDK components` (NDK or Build-Tools) | The SDK can't install packages by itself. Install the SDK command-line tools, accept licenses with `flutter doctor --android-licenses`, and check there is enough free disk space. You can also install the named NDK / Build-Tools version from Android Studio → SDK Manager. |
 | Emulator: `Not enough space to create userdata partition` | The drive with the AVD folder needs about 7.3 GB free. Free up space, or move the AVD folder to another drive and set the `ANDROID_AVD_HOME` environment variable to it. |
 | Emulator screen stays black | A brand-new emulator's first (cold) boot takes 2–5 minutes. Wait until `adb shell getprop sys.boot_completed` prints `1`. |
+
+### Known issue
+
+* **Android debug build:** right after logging in by typing on the on-screen keyboard,
+  a red error screen can appear (`'_dependents.isEmpty': is not true`). The login itself
+  succeeds; reopening the app shows the home screen. It doesn't happen in the browser
+  version. Not fixed yet.
 
 ---
 

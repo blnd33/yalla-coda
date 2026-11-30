@@ -10,10 +10,41 @@ MySQL، ولوحة تحكم إدارية مباشرة. للعبة يلا كود�
 
 ---
 
-## 🚀 البدء السريع: اختبر كل شيء في المتصفح (Windows)
+## 🚀 للمختبِرين: ضغطة مزدوجة واحدة (Windows)
 
-هذه أسرع طريقة لتشغيل المشروع كاملاً: اللعبة والخادم ولوحة التحكم. لا تحتاج هاتفاً ولا
-محاكياً. تستغرق حوالي 10 دقائق في المرة الأولى.
+لا تحتاج Flutter ولا Android ولا أي أدوات برمجة. توجد نسخة جاهزة من اللعبة في مجلد `play/`.
+
+1. ثبّت **XAMPP** من <https://www.apachefriends.org/> (اترك المجلد الافتراضي `C:\xampp`).
+2. حمّل المشروع: في GitHub اضغط الزر الأخضر **Code** ← **Download ZIP**، ثم فُك الضغط.
+   (أو `git clone https://github.com/blnd33/yalla-coda.git`.)
+3. اضغط مرتين على **`START-TEST.bat`** داخل مجلد المشروع.
+4. افتح **[TEST-REPORT.ar.md](TEST-REPORT.ar.md)** (بالإنجليزية:
+   [TEST-REPORT.md](TEST-REPORT.md))، نفّذ الاختبارات، اكتب النتائج وأرسل الملف.
+
+`START-TEST.bat` يقوم بكل شيء عنك:
+
+* يجد XAMPP ويشغّل **MySQL** إذا لم يكن يعمل؛
+* ينشئ قاعدة البيانات `yalla_coda` (آمن لتشغيله مرة أخرى: اللاعبون الموجودون يبقون)؛
+* يشغّل الخادم في نافذة اسمها **"Yalla Coda server"** (اتركها مفتوحة؛ أغلقها للإيقاف)؛
+* يفتح اللعبة على <http://127.0.0.1:8090/play/> ولوحة التحكم على
+  <http://127.0.0.1:8090/backend/admin/> (المستخدم **`admin`**، كلمة المرور **`admin123`**).
+
+إذا حدثت مشكلة يعرض سطراً أحمر **[X]** يشرح ما يجب فعله. الحالات الشائعة:
+
+| الرسالة | ماذا تفعل |
+|---|---|
+| يقول Windows **"Windows protected your PC"** أو يسأل إن كنت تريد تشغيل الملف | هذا طبيعي لملف من ZIP محمّل. اضغط **More info ← Run anyway** (أو **Run**). |
+| `XAMPP was not found` | ثبّت XAMPP. إذا لم يكن في `C:\` أو `D:\` أو `E:\xampp`، افتح `START-TEST.bat` في Notepad وضع مجلد XAMPP في السطر `set "XAMPP="`. |
+| `MySQL did not start` | افتح XAMPP Control Panel، اضغط **Start** بجانب MySQL، ثم شغّل `START-TEST.bat` مجدداً. |
+| `Could not create the database` | مستخدم MySQL ‏`root` لديه كلمة مرور. ضعها في `backend\config\db.php` (`DB_PASS`) واستورد `backend\schema.sql` من phpMyAdmin. |
+| صفحة اللعبة تبقى فارغة | استخدم إصداراً حديثاً من Chrome أو Edge، وتأكد أن نافذة "Yalla Coda server" ما زالت مفتوحة. |
+
+---
+
+## 🛠 للمطوّرين: التشغيل من الكود في المتصفح (Windows)
+
+استخدم هذا عندما تعدّل كود Flutter. يشغّل اللعبة عبر Flutter بدلاً من النسخة الجاهزة في
+`play/`. يستغرق حوالي 10 دقائق في المرة الأولى.
 
 ### 1. ثبّت هذه الأدوات مرة واحدة
 
@@ -92,26 +123,28 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8090/backend
 
 ### 7. ماذا تختبر
 
-1. ☐ شاهد المقدمة، ثم اضغط **Create an account**، اختر شخصية وسجّل. تبدأ بـ 1,000 عملة
-   و 50 جوهرة. يظهر اللاعب في لوحة التحكم خلال 3 ثوانٍ.
-2. ☐ في لوحة التحكم اضغط **+1M** عملات لهذا اللاعب. خلال 3 ثوانٍ تقريباً تعرض اللعبة
-   الرصيد الجديد وإشعار "Account updated".
-3. ☐ جرّب باقي أدوات اللوحة: الجواهر، **MAX**، **Set** لقيمة محددة، تغيير المستوى، إعادة
-   تسمية اللاعب، تغيير الشخصية. كل تغيير يظهر في **Recent admin activity**.
-4. ☐ اضغط **PLAY LUDO**، اختر عدد اللاعبين والقطع والرهان، والعب مباراة. عند انتهائها
-   يتحدّث عدد المباريات والانتصارات والعملات ونقاط الخبرة في اللعبة وفي اللوحة.
-5. ☐ اخرج من مباراة قبل نهايتها. تطلب اللعبة تأكيداً وتحتسبها خسارة.
-6. ☐ غيّر شخصيتك من **Crew** في الشاشة الرئيسية.
-7. ☐ افتح **Shop** (المتجر). أزرار الدفع تعرض "Coming soon" (الدفع غير مبني بعد؛ انظر
-   القسم 8).
-8. ☐ اضغط **Ban** (حظر) للاعب في لوحة التحكم. تعرض اللعبة "Account suspended" ولا يستطيع
-   اللاعب الدخول مجدداً. اضغط **Unban** لإعادته.
-9. ☐ سجّل الخروج ثم ادخل مجدداً. جرّب كلمة مرور خاطئة.
-
-للإيقاف، اضغط **Ctrl+C** في النافذتين.
+استخدم قائمة الاختبارات في [TEST-REPORT.ar.md](TEST-REPORT.ar.md). للإيقاف، اضغط
+**Ctrl+C** في النافذتين.
 
 > خادم PHP المدمج أعلاه للاختبار المحلي فقط. فهو يتجاهل ملفات `.htaccess`، فلا تجعله متاحاً
 > على أي شبكة. لإعداد Apache الكامل وللهواتف، انظر الأقسام التالية.
+
+### تحديث النسخة الجاهزة في `play/`
+
+مجلد `play/` هو نسخة release مبنية من `flutter_app`. بعد تعديل كود Flutter، أعد بناءها حتى
+يحصل المختبِرون على النسخة الجديدة (نفّذ داخل `flutter_app` في PowerShell):
+
+</div>
+
+```powershell
+flutter build web --release --base-href /play/ --no-web-resources-cdn --no-source-maps --dart-define=API_BASE_URL=http://127.0.0.1:8090/backend
+```
+
+<div dir="rtl">
+
+ثم استبدل محتويات `play/` بمحتويات `flutter_app\build\web`، مع حذف ملفات `*.symbols`،
+و `flutter.js.map`، و `.last_build_id`، وملفات `canvaskit\skwasm*` و `canvaskit\wimp*`
+و `canvaskit\webparagraph` غير المستخدمة، ثم اعمل commit.
 
 ---
 
@@ -121,6 +154,9 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8090/backend
 
 ```
 yalla-coda/
+├── START-TEST.bat           اضغط مرتين للاختبار (يحتاج XAMPP فقط)
+├── TEST-REPORT.md           قائمة الاختبارات للتعبئة (بالعربية: TEST-REPORT.ar.md)
+├── play/                    نسخة ويب جاهزة من اللعبة (لا تحتاج Flutter)
 ├── backend/                 → انسخه إلى C:\xampp\htdocs\yalla-coda\backend
 │   ├── schema.sql           → استورده في phpMyAdmin (ينشئ قاعدة البيانات yalla_coda)
 │   ├── config/
@@ -456,6 +492,12 @@ xp_next_level, games_played, games_won, status, created_at, updated_at`.
 | Gradle: ‏`Failed to install the following SDK components` (NDK أو Build-Tools) | الـ SDK لا يستطيع تثبيت الحزم بنفسه. ثبّت أدوات سطر الأوامر للـ SDK، واقبل التراخيص بـ `flutter doctor --android-licenses`، وتأكد من وجود مساحة كافية على القرص. ويمكنك أيضاً تثبيت إصدار NDK / Build-Tools المذكور من Android Studio ← SDK Manager. |
 | المحاكي: ‏`Not enough space to create userdata partition` | القرص الذي فيه مجلد AVD يحتاج حوالي 7.3 GB فارغة. وفّر مساحة، أو انقل مجلد AVD إلى قرص آخر واضبط متغير البيئة `ANDROID_AVD_HOME` عليه. |
 | شاشة المحاكي تبقى سوداء | أول تشغيل (cold boot) لمحاكي جديد يستغرق 2–5 دقائق. انتظر حتى يطبع الأمر `adb shell getprop sys.boot_completed` الرقم `1`. |
+
+### مشكلة معروفة
+
+* **نسخة Android التجريبية (debug):** بعد تسجيل الدخول بالكتابة على لوحة المفاتيح مباشرة،
+  قد تظهر شاشة خطأ حمراء (`'_dependents.isEmpty': is not true`). تسجيل الدخول نفسه ينجح،
+  وعند إعادة فتح التطبيق تظهر الشاشة الرئيسية. لا يحدث هذا في نسخة المتصفح. لم يُصلَح بعد.
 
 ---
 
