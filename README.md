@@ -6,6 +6,103 @@ A simple Ludo-style board game for Android and iOS (Flutter), with a plain-PHP +
 backend and a live admin control panel. Yalla Coda has its own name, colours, logo,
 characters and art. Only the public-domain Ludo rules are reused.
 
+---
+
+## 🚀 Quick start: test everything in your browser (Windows)
+
+This is the fastest way to run the whole project: game, backend and admin panel.
+No phone or emulator is needed. It takes about 10 minutes the first time.
+
+### 1. Install these once
+
+| Tool | Notes |
+|---|---|
+| [XAMPP](https://www.apachefriends.org/) | Only **MySQL** and **PHP** are used here. |
+| [Flutter](https://docs.flutter.dev/get-started/install/windows) **3.47 or newer** | Check with `flutter --version`. Older versions fail with `material_ui not found`. |
+| [Git](https://git-scm.com/) | To download the project. |
+| Google Chrome or Microsoft Edge | The game runs in it. |
+
+### 2. Download the project
+
+```powershell
+git clone https://github.com/blnd33/yalla-coda.git
+cd yalla-coda
+```
+
+### 3. Create the database
+
+Open the **XAMPP Control Panel** and click **Start** next to **MySQL**. Then, in the
+`yalla-coda` folder:
+
+```powershell
+cmd /c "C:\xampp\mysql\bin\mysql.exe -u root < backend\schema.sql"
+```
+
+This creates the `yalla_coda` database and the default admin account. (You can also
+import `backend\schema.sql` from phpMyAdmin instead; see section 2.)
+
+### 4. Start the backend (keep this window open)
+
+In the `yalla-coda` folder:
+
+```powershell
+C:\xampp\php\php.exe -S 127.0.0.1:8090 -t .
+```
+
+Check it: open <http://127.0.0.1:8090/backend/api/profile.php>. You should see
+`{"ok":false,"error":"Missing auth token"}`. That means PHP and the database work.
+
+### 5. Start the game (in a second window)
+
+```powershell
+cd yalla-coda\flutter_app
+```
+
+```powershell
+flutter pub get
+```
+
+```powershell
+flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8090/backend
+```
+
+Chrome opens with the game. The first start takes a minute or two. The login screen
+shows `Server: http://127.0.0.1:8090/backend` at the bottom. Use `-d edge` for Edge.
+
+### 6. Open the admin panel
+
+<http://127.0.0.1:8090/backend/admin/>. Log in with **`admin` / `admin123`**.
+
+### 7. What to test
+
+1. ☐ Watch the intro, then tap **Create an account**, pick a character and register.
+   You start with 1,000 coins and 50 gems. The player appears in the admin dashboard
+   within 3 seconds.
+2. ☐ In the admin panel, click **+1M** coins for that player. Within about 3 seconds the
+   game shows the new balance and an "Account updated" notice.
+3. ☐ Try the other admin controls: gems, **MAX**, **Set** an exact value, change the
+   level, rename the player, change the character. Each change appears in **Recent admin
+   activity**.
+4. ☐ Tap **PLAY LUDO**, choose players, pieces and stake, and play a match. When it ends,
+   games played, wins, coins and XP update in both the game and the dashboard.
+5. ☐ Leave a match early. The game asks for confirmation and counts it as a loss.
+6. ☐ Change your character from **Crew** on the home screen.
+7. ☐ Open **Shop**. The payment buttons show "Coming soon" (payments are not built
+   yet; see section 8).
+8. ☐ **Ban** the player in the admin panel. The game shows "Account suspended" and
+   the player can't log in again. **Unban** to restore.
+9. ☐ Log out and log back in. Try a wrong password.
+
+To stop, press **Ctrl+C** in both windows.
+
+> The PHP built-in server above is for local testing only. It ignores the `.htaccess`
+> files, so never expose it to a network. For the full Apache setup and for phones, see
+> the sections below.
+
+---
+
+## Project layout
+
 ```
 yalla-coda/
 ├── backend/                 → copy to C:\xampp\htdocs\yalla-coda\backend
@@ -195,33 +292,18 @@ Run the rules tests:
 flutter test
 ```
 
-### Run it in a browser (fastest way to test)
+### Run it in a browser
 
 The `web/` folder is included, so the game also runs in Chrome or Edge with no emulator.
-The browser runs on your PC, so use `localhost` in the URL:
+With the Apache setup from section 3, the browser runs on your PC, so use `localhost`:
 
 ```bash
 flutter run -d chrome --dart-define=API_BASE_URL=http://localhost/yalla-coda/backend
 ```
 
-### Testing without copying into `htdocs` (optional)
-
-Instead of section 3, you can serve the backend straight from the cloned repo with
-PHP's built-in server. MySQL from XAMPP must still be running with `schema.sql` imported.
-
-```bash
-C:\xampp\php\php.exe -S 127.0.0.1:8090 -t C:\path\to\yalla-coda
-```
-
-The backend is then at `http://127.0.0.1:8090/backend`. Point the app at it:
-
-| Where the app runs | `API_BASE_URL` |
-|---|---|
-| Browser | `http://127.0.0.1:8090/backend` |
-| Android emulator | `http://10.0.2.2:8090/backend` |
-
-The admin panel is at <http://127.0.0.1:8090/backend/admin/>. This server is for local
-testing only: it ignores the `.htaccess` files, so don't expose it to a network.
+If you use the PHP built-in server from the **Quick start** instead, the URL is
+`http://127.0.0.1:8090/backend` in a browser and `http://10.0.2.2:8090/backend` in the
+Android emulator.
 
 ---
 
